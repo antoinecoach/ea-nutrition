@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EA.COACHING</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{
+  --bg:#F7F6F3;--surface:#FFFFFF;--surface2:#F0EEE9;
+  --border:rgba(0,0,0,0.08);--border-strong:rgba(0,0,0,0.15);
+  --text:#1A1A18;--text2:#6B6A65;--text3:#A09F9A;
+  --blue:#185FA5;--blue-bg:#E6F1FB;--blue-fill:#378ADD;
+  --green:#3B6D11;--green-bg:#EAF3DE;--green-fill:#639922;
+  --amber:#BA7517;--amber-bg:#FAEEDA;--amber-fill:#EF9F27;
+  --red:#993C1D;--red-bg:#FAECE7;--red-fill:#D85A30;
+  --purple:#534AB7;--purple-bg:#EEEDFE;
+  --r:10px;--rl:14px;
+  --sidebar:260px;
+}
+
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.6;display:flex;min-height:100vh;}
+
+/* ── SIDEBAR ── */
+.sidebar{width:var(--sidebar);min-height:100vh;background:var(--surface);border-right:0.5px solid var(--border);display:flex;flex-direction:column;flex-shrink:0;position:sticky;top:0;height:100vh;overflow:hidden;}
+.sidebar-header{padding:1.25rem 1rem 1rem;border-bottom:0.5px solid var(--border);}
+.logo{display:flex;align-items:center;gap:9px;margin-bottom:1rem;}
+.logo-icon{width:32px;height:32px;background:var(--text);border-radius:7px;display:flex;align-items:center;justify-content:center;color:white;font-weight:600;font-size:12px;flex-shrink:0;}
+.logo-text{font-size:15px;font-weight:600;letter-spacing:-0.3px;}
+.logo-sub{font-size:10px;color:var(--text2);}
+.new-client-btn{width:100%;background:var(--text);color:white;border:none;border-radius:var(--r);padding:9px 12px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;text-align:left;transition:opacity 0.15s;}
+.new-client-btn:hover{opacity:0.85;}
+
+.client-list{flex:1;overflow-y:auto;padding:0.5rem;}
+.client-item{display:flex;align-items:center;justify-content:space-between;padding:9px 10px;border-radius:var(--r);cursor:pointer;transition:background 0.12s;margin-bottom:2px;gap:6px;}
+.client-item:hover{background:var(--surface2);}
+.client-item.active{background:var(--blue-bg);}
+.client-item.active .client-item-name{color:var(--blue);}
+.client-item.active .client-item-kcal{color:var(--blue);opacity:0.8;}
+.client-item-info{flex:1;min-width:0;}
+.client-item-name{font-weight:500;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.client-item-kcal{font-size:11px;color:var(--text3);font-family:'DM Mono',monospace;}
+.client-del{background:none;border:none;cursor:pointer;color:var(--text3);font-size:15px;padding:0 2px;opacity:0;transition:opacity 0.12s,color 0.12s;flex-shrink:0;}
+.client-item:hover .client-del{opacity:1;}
+.client-del:hover{color:#E24B4A;}
+.sidebar-empty{padding:1.5rem 1rem;text-align:center;color:var(--text3);font-size:12px;line-height:1.8;}
+
+/* ── MAIN ── */
+.main{flex:1;padding:1.5rem 1.25rem 5rem;min-width:0;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;flex-wrap:wrap;gap:8px;}
+.topbar-left{display:flex;align-items:center;gap:10px;}
+.current-client-name{font-size:18px;font-weight:600;letter-spacing:-0.3px;}
+.save-btn{background:var(--green);color:white;border:none;border-radius:var(--r);padding:8px 16px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:opacity 0.15s;}
+.save-btn:hover{opacity:0.85;}
+.topbar-right{display:flex;gap:8px;flex-wrap:wrap;}
+.btn-outline{display:inline-flex;align-items:center;gap:6px;border:0.5px solid var(--border-strong);border-radius:var(--r);padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;background:var(--surface);color:var(--text);transition:background 0.15s;}
+.btn-outline:hover{background:var(--surface2);}
+
+/* TAGS */
+.tags-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:1.25rem;align-items:center;}
+.tag{font-size:11px;font-weight:500;padding:4px 10px;border-radius:20px;border:0.5px solid var(--border-strong);cursor:pointer;transition:all 0.15s;background:var(--surface);color:var(--text2);}
+.tag.active{color:white;}
+.tag-masse.active{background:#185FA5;border-color:#185FA5;}
+.tag-seche.active{background:#E24B4A;border-color:#E24B4A;}
+.tag-vege.active{background:#3B6D11;border-color:#3B6D11;}
+.tag-gluten.active{background:#BA7517;border-color:#BA7517;}
+.tag-lactose.active{background:#534AB7;border-color:#534AB7;}
+
+/* CARDS */
+.card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rl);padding:1.25rem;margin-bottom:1rem;}
+.card-title{font-size:11px;font-weight:500;letter-spacing:0.08em;text-transform:uppercase;color:var(--text3);margin-bottom:1rem;}
+.targets-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+.target-box{background:var(--surface2);border-radius:var(--r);padding:0.875rem;text-align:center;}
+.target-box label{display:block;font-size:11px;color:var(--text2);margin-bottom:4px;}
+.target-box input{font-family:'DM Mono',monospace;font-size:22px;font-weight:500;border:none;background:transparent;text-align:center;width:100%;color:inherit;}
+.target-box input:focus{outline:none;}
+.target-box.kcal{color:var(--blue);}
+.target-box.prot{color:var(--green);}
+.target-box.gluc{color:var(--amber);}
+.target-box.lip{color:var(--red);}
+
+/* MEALS */
+.meals-wrap{display:flex;flex-direction:column;gap:0.75rem;}
+.meal-card{background:var(--surface);border:0.5px solid var(--border);border-radius:var(--rl);overflow:hidden;}
+.meal-header{display:flex;align-items:center;justify-content:space-between;padding:0.75rem 1rem;background:var(--surface2);gap:8px;flex-wrap:wrap;}
+.meal-name-inp{font-family:'DM Sans',sans-serif;font-size:14px;font-weight:500;border:none;background:transparent;color:var(--text);flex:1;min-width:100px;}
+.meal-name-inp:focus{outline:none;border-bottom:1px solid var(--border-strong);}
+.pills{display:flex;flex-wrap:wrap;gap:5px;align-items:center;}
+.pill{font-family:'DM Mono',monospace;font-size:11px;font-weight:500;padding:3px 8px;border-radius:20px;white-space:nowrap;}
+.pill-k{background:var(--blue-bg);color:var(--blue);}
+.pill-p{background:var(--green-bg);color:var(--green);}
+.pill-g{background:var(--amber-bg);color:var(--amber);}
+.pill-l{background:var(--red-bg);color:var(--red);}
+.del-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:18px;line-height:1;padding:0 2px;transition:color 0.15s;flex-shrink:0;}
+.del-btn:hover{color:#E24B4A;}
+.meal-body{padding:0.875rem 1rem;}
+.col-headers{display:grid;grid-template-columns:2fr 90px 58px 52px 52px 52px 26px;gap:6px;margin-bottom:6px;}
+.col-h{font-size:10px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:var(--text3);text-align:center;}
+.col-h:first-child{text-align:left;}
+.food-row{display:grid;grid-template-columns:2fr 90px 58px 52px 52px 52px 26px;gap:6px;align-items:center;margin-bottom:5px;}
+.food-select,.gram-inp{font-family:'DM Sans',sans-serif;font-size:13px;border:0.5px solid var(--border);border-radius:7px;padding:5px 7px;background:var(--surface);color:var(--text);width:100%;transition:border-color 0.15s;}
+.food-select:focus,.gram-inp:focus{outline:none;border-color:var(--blue);}
+.gram-inp{text-align:center;font-family:'DM Mono',monospace;}
+.food-val{font-family:'DM Mono',monospace;font-size:12px;text-align:center;color:var(--text2);}
+.add-food-btn{margin-top:8px;width:100%;background:none;border:0.5px dashed var(--border-strong);border-radius:7px;padding:7px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text2);cursor:pointer;transition:background 0.15s;}
+.add-food-btn:hover{background:var(--surface2);}
+.add-meal-btn{width:100%;background:none;border:0.5px dashed var(--border-strong);border-radius:var(--rl);padding:13px;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text2);cursor:pointer;transition:background 0.15s;margin-top:0.25rem;}
+.add-meal-btn:hover{background:var(--surface);}
+
+/* BILAN */
+.bilan-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;}
+.bilan-box{border-radius:var(--r);padding:0.875rem;text-align:center;}
+.bilan-label{font-size:11px;font-weight:500;margin-bottom:3px;}
+.bilan-val{font-family:'DM Mono',monospace;font-size:20px;font-weight:500;}
+.bilan-diff{font-size:11px;margin-top:3px;}
+.progress-bar{height:5px;border-radius:3px;background:rgba(0,0,0,0.08);margin-top:7px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:3px;transition:width 0.3s ease;}
+
+/* TOAST */
+.toast{position:fixed;bottom:2rem;right:2rem;background:var(--text);color:white;padding:10px 18px;border-radius:var(--r);font-size:13px;font-weight:500;opacity:0;transform:translateY(8px);transition:all 0.25s;pointer-events:none;z-index:200;}
+.toast.show{opacity:1;transform:translateY(0);}
+
+/* MODAL */
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.35);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem;}
+.modal{background:var(--surface);border-radius:var(--rl);padding:1.5rem;width:100%;max-width:420px;border:0.5px solid var(--border);max-height:90vh;overflow-y:auto;}
+.modal h3{font-size:15px;font-weight:600;margin-bottom:1rem;}
+.modal-field{display:flex;flex-direction:column;gap:4px;margin-bottom:10px;}
+.modal-field label{font-size:11px;color:var(--text2);font-weight:500;letter-spacing:0.04em;}
+.modal-field input,.modal-field select{font-family:'DM Sans',sans-serif;font-size:14px;border:0.5px solid var(--border-strong);border-radius:var(--r);padding:8px 10px;background:var(--surface);color:var(--text);}
+.modal-field input:focus,.modal-field select:focus{outline:none;border-color:var(--blue);}
+.modal-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;}
+.btn-primary{font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 18px;border-radius:var(--r);border:none;background:var(--text);color:white;cursor:pointer;font-weight:500;}
+.btn-primary:hover{opacity:0.85;}
+.btn-secondary{font-family:'DM Sans',sans-serif;font-size:13px;padding:8px 14px;border-radius:var(--r);border:0.5px solid var(--border-strong);background:none;color:var(--text2);cursor:pointer;}
+.btn-secondary:hover{background:var(--surface2);}
+.custom-list{max-height:160px;overflow-y:auto;border:0.5px solid var(--border);border-radius:var(--r);margin-top:0.75rem;}
+.custom-item{display:flex;align-items:center;justify-content:space-between;padding:8px 12px;border-bottom:0.5px solid var(--border);font-size:13px;}
+.custom-item:last-child{border-bottom:none;}
+.custom-item-name{font-weight:500;}
+.custom-item-macros{font-family:'DM Mono',monospace;font-size:11px;color:var(--text2);}
+
+/* EMPTY STATE */
+.empty-state{text-align:center;padding:4rem 2rem;color:var(--text3);}
+.empty-state h2{font-size:18px;font-weight:500;color:var(--text2);margin-bottom:0.5rem;}
+.empty-state p{font-size:13px;line-height:1.8;}
+
+/* NEW CLIENT MODAL */
+.nc-modal{background:var(--surface);border-radius:var(--rl);padding:1.5rem;width:100%;max-width:380px;border:0.5px solid var(--border);}
+.nc-modal h3{font-size:15px;font-weight:600;margin-bottom:1.25rem;}
+
+.footer-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1rem;}
+
+@media(max-width:768px){
+  .sidebar{display:none;}
+  .main{padding:1rem 0.75rem 5rem;}
+}
+@media print{
+  .sidebar,.topbar-right,.tags-bar,.add-food-btn,.add-meal-btn,.del-btn,.footer-actions{display:none!important;}
+  .meal-name-inp{pointer-events:none;}
+}
+.recap-table{width:100%;border-collapse:collapse;font-size:13px;}
+.recap-table th{text-align:left;font-size:10px;font-weight:500;letter-spacing:0.06em;text-transform:uppercase;color:var(--text3);padding:0 8px 8px;border-bottom:0.5px solid var(--border);}
+.recap-table th.center{text-align:center;}
+.recap-table td{padding:9px 8px;border-bottom:0.5px solid var(--border);vertical-align:middle;}
+.recap-table tr:last-child td{border-bottom:none;}
+.recap-food-name{font-weight:500;color:var(--text);}
+.recap-repas{font-size:11px;color:var(--text3);margin-top:1px;}
+.recap-qty{font-family:'DM Mono',monospace;font-size:13px;color:var(--text2);text-align:center;}
+.recap-kcal-badge{font-family:'DM Mono',monospace;font-size:11px;color:var(--blue);background:var(--blue-bg);border-radius:6px;padding:2px 7px;display:inline-block;}
+.alt-wrap{display:flex;flex-direction:column;gap:5px;}
+.alt-row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.alt-arrow{font-size:13px;color:var(--text3);flex-shrink:0;}
+.alt-select{font-family:'DM Sans',sans-serif;font-size:12px;border:0.5px solid var(--border);border-radius:6px;padding:3px 6px;background:var(--surface);color:var(--text);flex:1;min-width:120px;max-width:200px;}
+.alt-kcal{font-family:'DM Mono',monospace;font-size:11px;color:var(--green);background:var(--green-bg);border-radius:6px;padding:2px 6px;white-space:nowrap;}
+.alt-diff{font-family:'DM Mono',monospace;font-size:10px;border-radius:6px;padding:2px 5px;white-space:nowrap;}
+.alt-add-btn{background:none;border:0.5px dashed var(--border-strong);border-radius:6px;padding:3px 8px;font-size:11px;color:var(--text3);cursor:pointer;transition:background 0.12s;}
+.alt-add-btn:hover{background:var(--surface2);}
+.alt-del-btn{background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;padding:0;line-height:1;flex-shrink:0;}
+.alt-del-btn:hover{color:#E24B4A;}
+.recap-empty{text-align:center;padding:1.5rem;color:var(--text3);font-size:13px;}
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-header">
+    <div class="logo">
+      <div class="logo-icon">EA</div>
+      <div>
+        <div class="logo-text">EA.COACHING</div>
+        <div class="logo-sub">Nutrition manager</div>
+      </div>
+    </div>
+    <button class="new-client-btn" onclick="openNewClientModal()">+ Nouveau client</button>
+  </div>
+  <div class="client-list" id="client-list">
+    <div class="sidebar-empty">Aucun client<br>Clique sur "+ Nouveau client"<br>pour commencer</div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main" id="main-content">
+  <div class="empty-state">
+    <h2>Sélectionne ou crée un client</h2>
+    <p>Utilise la barre latérale pour créer<br>un nouveau client et construire<br>son programme alimentaire.</p>
+  </div>
+</main>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- MODAL NOUVEAU CLIENT -->
+<div class="modal-overlay" id="nc-modal" style="display:none" onclick="if(event.target===this)closeNewClientModal()">
+  <div class="nc-modal">
+    <h3>Nouveau client</h3>
+    <div class="modal-field"><label>PRÉNOM / NOM</label><input id="nc-name" type="text" placeholder="ex: Sophie Martin" autofocus></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="modal-field"><label>CALORIES</label><input id="nc-kcal" type="number" placeholder="ex: 2000"></div>
+      <div class="modal-field"><label>PROTÉINES (g)</label><input id="nc-prot" type="number" placeholder="ex: 150"></div>
+      <div class="modal-field"><label>GLUCIDES (g)</label><input id="nc-gluc" type="number" placeholder="ex: 200"></div>
+      <div class="modal-field"><label>LIPIDES (g)</label><input id="nc-lip" type="number" placeholder="ex: 65"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeNewClientModal()">Annuler</button>
+      <button class="btn-primary" onclick="createClient()">Créer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL ALIMENT PERSO -->
+<div class="modal-overlay" id="food-modal" style="display:none" onclick="if(event.target===this)closeFoodModal()">
+  <div class="modal">
+    <h3>Ajouter un aliment personnalisé</h3>
+    <div class="modal-field">
+      <label>CATÉGORIE</label>
+      <select id="cf-cat">
+        <option>Viandes & volailles</option><option>Poissons & fruits de mer</option>
+        <option>Œufs & laitiers</option><option>Féculents</option>
+        <option>Légumes</option><option>Fruits</option>
+        <option>Lipides & divers</option><option selected>Mes aliments</option>
+      </select>
+    </div>
+    <div class="modal-field"><label>NOM (poids cru sauf mention)</label><input id="cf-name" type="text" placeholder="ex: Skyr marque X (nature)"></div>
+    <div class="modal-grid">
+      <div class="modal-field"><label>CALORIES / 100g</label><input id="cf-kcal" type="number" placeholder="ex: 60"></div>
+      <div class="modal-field"><label>PROTÉINES (g)</label><input id="cf-p" type="number" placeholder="ex: 10"></div>
+      <div class="modal-field"><label>GLUCIDES (g)</label><input id="cf-g" type="number" placeholder="ex: 4"></div>
+      <div class="modal-field"><label>LIPIDES (g)</label><input id="cf-l" type="number" placeholder="ex: 0.2"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeFoodModal()">Annuler</button>
+      <button class="btn-primary" onclick="saveCustomFood()">Ajouter</button>
+    </div>
+    <div id="custom-list-wrap" style="display:none;margin-top:1rem;">
+      <div style="font-size:11px;color:var(--text2);font-weight:500;letter-spacing:0.04em;">MES ALIMENTS PERSONNALISÉS</div>
+      <div class="custom-list" id="custom-list"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── BASE DE DONNÉES ────────────────────────────────────────────────
+const DB={
+  "── VIANDES & VOLAILLES ──":{cat:null},
+  "Blanc de poulet (cru)":{kcal:110,p:21,g:0,l:2.6,cat:"Viandes",tags:[]},
+  "Escalope de dinde (crue)":{kcal:104,p:22,g:0,l:1.7,cat:"Viandes",tags:[]},
+  "Bœuf haché 5% (cru)":{kcal:121,p:20,g:0,l:4.3,cat:"Viandes",tags:[]},
+  "Bœuf haché 15% (cru)":{kcal:189,p:18,g:0,l:13,cat:"Viandes",tags:[]},
+  "Filet mignon de porc (cru)":{kcal:109,p:22,g:0,l:2.5,cat:"Viandes",tags:[]},
+  "Steak de bœuf (cru)":{kcal:144,p:20,g:0,l:7,cat:"Viandes",tags:[]},
+  "Blanc de dinde haché (cru)":{kcal:99,p:21,g:0,l:1.5,cat:"Viandes",tags:[]},
+  "Cuisse de poulet sans peau (crue)":{kcal:177,p:18,g:0,l:11,cat:"Viandes",tags:[]},
+  "Jambon blanc (tranches)":{kcal:107,p:18,g:1,l:3.5,cat:"Viandes",tags:[]},
+  "Viande de veau (crue)":{kcal:109,p:21,g:0,l:2.8,cat:"Viandes",tags:[]},
+  "── POISSONS & FRUITS DE MER ──":{cat:null},
+  "Filet de saumon (cru)":{kcal:182,p:20,g:0,l:11.2,cat:"Poissons",tags:["lactose"]},
+  "Thon en boîte au naturel":{kcal:116,p:26,g:0,l:0.8,cat:"Poissons",tags:["lactose"]},
+  "Cabillaud (cru)":{kcal:76,p:17.5,g:0,l:0.6,cat:"Poissons",tags:["lactose"]},
+  "Crevettes (crues)":{kcal:85,p:18,g:0.9,l:0.9,cat:"Poissons",tags:["lactose"]},
+  "Thon frais (cru)":{kcal:144,p:23,g:0,l:5.8,cat:"Poissons",tags:["lactose"]},
+  "Sardines en boîte (huile égouttée)":{kcal:208,p:25,g:0,l:12,cat:"Poissons",tags:["lactose"]},
+  "Maquereau (cru)":{kcal:202,p:19,g:0,l:14,cat:"Poissons",tags:["lactose"]},
+  "Truite (crue)":{kcal:149,p:20,g:0,l:7.5,cat:"Poissons",tags:["lactose"]},
+  "Bar (cru)":{kcal:97,p:18,g:0,l:2.8,cat:"Poissons",tags:["lactose"]},
+  "Dorade (crue)":{kcal:96,p:20,g:0,l:1.8,cat:"Poissons",tags:["lactose"]},
+  "── ŒUFS & LAITIERS ──":{cat:null},
+  "Œuf entier (~60g)":{kcal:155,p:13,g:1.1,l:11,cat:"Laitiers",tags:["gluten"]},
+  "Blanc d'œuf":{kcal:52,p:11,g:0.7,l:0.2,cat:"Laitiers",tags:["gluten"]},
+  "Fromage blanc 0%":{kcal:46,p:8,g:4,l:0.2,cat:"Laitiers",tags:["gluten"]},
+  "Skyr nature":{kcal:63,p:11,g:4,l:0.2,cat:"Laitiers",tags:["gluten"]},
+  "Yaourt grec 0%":{kcal:57,p:10,g:3.6,l:0.4,cat:"Laitiers",tags:["gluten"]},
+  "Fromage râpé emmental":{kcal:382,p:29,g:0,l:30,cat:"Laitiers",tags:["gluten"]},
+  "Cottage cheese":{kcal:84,p:11,g:3.4,l:2.7,cat:"Laitiers",tags:["gluten"]},
+  "Ricotta":{kcal:174,p:11,g:3,l:13,cat:"Laitiers",tags:["gluten"]},
+  "Lait demi-écrémé":{kcal:46,p:3.2,g:4.9,l:1.6,cat:"Laitiers",tags:["gluten"]},
+  "Mozzarella":{kcal:242,p:18,g:2.2,l:18,cat:"Laitiers",tags:["gluten"]},
+  "── FÉCULENTS ──":{cat:null},
+  "Flocons d'avoine (crus)":{kcal:372,p:13,g:60,l:7,cat:"Féculents",tags:["vege","lactose"]},
+  "Riz blanc (cru)":{kcal:356,p:6.8,g:79,l:0.7,cat:"Féculents",tags:["vege","gluten","lactose"]},
+  "Riz complet (cru)":{kcal:349,p:7.5,g:74,l:2.7,cat:"Féculents",tags:["vege","gluten","lactose"]},
+  "Pâtes blanches (crues)":{kcal:358,p:12,g:71,l:1.8,cat:"Féculents",tags:["vege","lactose"]},
+  "Pâtes complètes (crues)":{kcal:342,p:13,g:66,l:2.5,cat:"Féculents",tags:["vege","lactose"]},
+  "Pâtes sans gluten maïs/riz (crues)":{kcal:350,p:7,g:76,l:1.5,cat:"Féculents",tags:["vege","gluten","lactose"]},
+  "Patate douce (crue)":{kcal:86,p:1.6,g:20,l:0.1,cat:"Féculents",tags:["vege","gluten","lactose"]},
+  "Pomme de terre (crue)":{kcal:77,p:2,g:17,l:0.1,cat:"Féculents",tags:["vege","gluten","lactose"]},
+  "Pain complet":{kcal:247,p:9,g:47,l:3.5,cat:"Féculents",tags:["vege","lactose"]},
+  "Pain sans gluten":{kcal:238,p:3.5,g:50,l:2.5,cat:"Féculents",tags:["vege","gluten","lactose"]},
+  "Quinoa (cru)":{kcal:368,p:14,g:64,l:6,cat:"Féculents",tags:["vege","gluten","lactose"]},
+  "Lentilles (crues)":{kcal:352,p:24,g:60,l:1.1,cat:"Féculents",tags:["vege","gluten","lactose"]},
+  "Pois chiches (crus)":{kcal:364,p:19,g:61,l:6,cat:"Féculents",tags:["vege","gluten","lactose"]},
+  "Haricots rouges (cuits)":{kcal:127,p:8.7,g:22,l:0.5,cat:"Féculents",tags:["vege","gluten","lactose"]},
+  "Semoule (crue)":{kcal:360,p:13,g:72,l:1.1,cat:"Féculents",tags:["vege","lactose"]},
+  "Sarrasin (cru)":{kcal:343,p:13,g:72,l:3.4,cat:"Féculents",tags:["vege","gluten","lactose"]},
+  "── LÉGUMES ──":{cat:null},
+  "Courgette (crue)":{kcal:17,p:1.3,g:2.4,l:0.2,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Brocoli (cru)":{kcal:34,p:2.8,g:5,l:0.4,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Haricots verts (crus)":{kcal:31,p:1.8,g:5.7,l:0.1,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Épinards (crus)":{kcal:23,p:2.9,g:3.6,l:0.4,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Tomate (crue)":{kcal:18,p:0.9,g:3.5,l:0.2,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Carotte (crue)":{kcal:41,p:0.9,g:9.6,l:0.2,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Poivron (cru)":{kcal:31,p:1,g:6,l:0.3,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Concombre (cru)":{kcal:15,p:0.7,g:2.2,l:0.1,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Salade verte":{kcal:15,p:1.4,g:2.2,l:0.2,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Champignons (crus)":{kcal:22,p:3.1,g:3.3,l:0.3,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Asperges (crues)":{kcal:20,p:2.2,g:1.8,l:0.1,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Chou-fleur (cru)":{kcal:25,p:1.9,g:5,l:0.3,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Chou kale (cru)":{kcal:35,p:2.9,g:4.4,l:1.5,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Aubergine (crue)":{kcal:25,p:1,g:5.9,l:0.2,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Oignon (cru)":{kcal:40,p:1.1,g:9.3,l:0.1,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Betterave (crue)":{kcal:43,p:1.6,g:10,l:0.2,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "Edamame (cuit)":{kcal:121,p:11,g:8.9,l:5.2,cat:"Légumes",tags:["vege","gluten","lactose"]},
+  "── FRUITS ──":{cat:null},
+  "Banane":{kcal:89,p:1.1,g:23,l:0.3,cat:"Fruits",tags:["vege","gluten","lactose"]},
+  "Pomme":{kcal:52,p:0.3,g:14,l:0.2,cat:"Fruits",tags:["vege","gluten","lactose"]},
+  "Fruits rouges mélangés":{kcal:50,p:0.9,g:12,l:0.5,cat:"Fruits",tags:["vege","gluten","lactose"]},
+  "Mangue":{kcal:60,p:0.8,g:15,l:0.4,cat:"Fruits",tags:["vege","gluten","lactose"]},
+  "Orange":{kcal:47,p:0.9,g:12,l:0.1,cat:"Fruits",tags:["vege","gluten","lactose"]},
+  "Ananas":{kcal:50,p:0.5,g:13,l:0.1,cat:"Fruits",tags:["vege","gluten","lactose"]},
+  "Kiwi":{kcal:61,p:1.1,g:15,l:0.5,cat:"Fruits",tags:["vege","gluten","lactose"]},
+  "Poire":{kcal:57,p:0.4,g:15,l:0.1,cat:"Fruits",tags:["vege","gluten","lactose"]},
+  "── LIPIDES & DIVERS ──":{cat:null},
+  "Huile d'olive":{kcal:884,p:0,g:0,l:100,cat:"Lipides",tags:["vege","gluten","lactose"]},
+  "Huile de coco":{kcal:892,p:0,g:0,l:99,cat:"Lipides",tags:["vege","gluten","lactose"]},
+  "Avocat":{kcal:160,p:2,g:8.5,l:14.7,cat:"Lipides",tags:["vege","gluten","lactose"]},
+  "Beurre de cacahuète (naturel)":{kcal:597,p:25,g:20,l:50,cat:"Lipides",tags:["vege","gluten","lactose"]},
+  "Amandes":{kcal:575,p:21,g:22,l:49,cat:"Lipides",tags:["vege","gluten","lactose"]},
+  "Noix":{kcal:654,p:15,g:14,l:65,cat:"Lipides",tags:["vege","gluten","lactose"]},
+  "Noix de cajou":{kcal:553,p:18,g:30,l:44,cat:"Lipides",tags:["vege","gluten","lactose"]},
+  "Graines de chia":{kcal:486,p:17,g:42,l:31,cat:"Lipides",tags:["vege","gluten","lactose"]},
+  "Protéine whey (poudre)":{kcal:380,p:75,g:8,l:5,cat:"Divers",tags:[]},
+  "Protéine végétale pois/riz":{kcal:370,p:70,g:10,l:6,cat:"Divers",tags:["vege","gluten","lactose"]},
+  "Tofu ferme":{kcal:144,p:17,g:2.8,l:8.7,cat:"Divers",tags:["vege","gluten","lactose"]},
+  "Tempeh":{kcal:192,p:19,g:9,l:11,cat:"Divers",tags:["vege","gluten","lactose"]},
+  "Humus":{kcal:177,p:8,g:14,l:11,cat:"Divers",tags:["vege","gluten","lactose"]},
+  "Lait d'amande (non sucré)":{kcal:17,p:0.6,g:0.6,l:1.4,cat:"Divers",tags:["vege","gluten","lactose"]},
+  "Miel":{kcal:304,p:0.4,g:82,l:0,cat:"Divers",tags:["vege","gluten","lactose"]},
+  "── COMPLÉMENTS — PROTÉINES ──":{cat:null},
+  "Whey concentrée — ESN Designer Whey":{kcal:388,p:73,g:8,l:7,cat:"Compléments protéines",tags:["gluten"]},
+  "Whey isolate — ESN IsoWhey / IsoClear":{kcal:370,p:86,g:4,l:1,cat:"Compléments protéines",tags:["gluten"]},
+  "Whey native concentrée — Nutrimuscle":{kcal:380,p:80,g:6,l:5,cat:"Compléments protéines",tags:["gluten"]},
+  "Whey native isolate — Nutrimuscle / Raptor":{kcal:358,p:90,g:3,l:1,cat:"Compléments protéines",tags:["gluten"]},
+  "Whey native isolate — Broadwhey":{kcal:358,p:90,g:3,l:0.5,cat:"Compléments protéines",tags:["gluten"]},
+  "Whey isolate clear — Tsunami Nutrition":{kcal:360,p:85,g:4,l:0.5,cat:"Compléments protéines",tags:["gluten"]},
+  "Caséine micellaire — Nutrimuscle":{kcal:370,p:80,g:5,l:3,cat:"Compléments protéines",tags:["gluten"]},
+  "Protéine végétale pois — Nutrimuscle":{kcal:360,p:80,g:5,l:3,cat:"Compléments protéines",tags:["vege","gluten","lactose"]},
+  "Vegan Designer Protein — ESN":{kcal:356,p:72,g:9,l:5,cat:"Compléments protéines",tags:["vege","gluten","lactose"]},
+  "Lean Gainer Whey & Crème de riz — Nutrimuscle":{kcal:380,p:30,g:55,l:4,cat:"Compléments protéines",tags:[]},
+  "── COMPLÉMENTS — GLUCIDES ──":{cat:null},
+  "Crème de riz complet — Nutrimuscle":{kcal:366,p:7.3,g:78,l:2.4,cat:"Compléments glucides",tags:["vege","gluten","lactose"]},
+  "Crème de riz — Myprotein":{kcal:368,p:7,g:77,l:3,cat:"Compléments glucides",tags:["vege","gluten","lactose"]},
+  "Crème de riz — Tsunami Nutrition":{kcal:365,p:7,g:78,l:2.5,cat:"Compléments glucides",tags:["vege","gluten","lactose"]},
+  "Maltodextrine (poudre)":{kcal:380,p:0,g:95,l:0,cat:"Compléments glucides",tags:["vege","gluten","lactose"]},
+  "Dextrose (poudre)":{kcal:380,p:0,g:95,l:0,cat:"Compléments glucides",tags:["vege","gluten","lactose"]},
+  "Flocons d'avoine instantanés — Nutrimuscle":{kcal:370,p:13,g:60,l:7,cat:"Compléments glucides",tags:["vege","lactose"]},
+  "── COMPLÉMENTS — ACIDES AMINÉS ──":{cat:null},
+  "Créatine monohydrate (pure)":{kcal:0,p:0,g:0,l:0,cat:"Compléments acides aminés",tags:["vege","gluten","lactose"]},
+  "Créatine Creapure® — Nutrimuscle / Broadwhey":{kcal:0,p:0,g:0,l:0,cat:"Compléments acides aminés",tags:["vege","gluten","lactose"]},
+  "BCAA 2:1:1 (poudre)":{kcal:0,p:0,g:0,l:0,cat:"Compléments acides aminés",tags:["vege","gluten","lactose"]},
+  "Glutamine (poudre)":{kcal:0,p:0,g:0,l:0,cat:"Compléments acides aminés",tags:["vege","gluten","lactose"]},
+  "Collagène marin (poudre)":{kcal:350,p:87,g:0,l:0,cat:"Compléments acides aminés",tags:["gluten","lactose"]},
+  "── SELS & CONDIMENTS ──":{cat:null},
+  "Sel de table — La Baleine":{kcal:0,p:0,g:0,l:0,cat:"Sels & condiments",tags:["vege","gluten","lactose"]},
+  "Sel de Guérande (gros sel gris)":{kcal:0,p:0,g:0,l:0,cat:"Sels & condiments",tags:["vege","gluten","lactose"]},
+  "Sel rose de l'Himalaya":{kcal:0,p:0,g:0,l:0,cat:"Sels & condiments",tags:["vege","gluten","lactose"]},
+  "Fleur de sel de Guérande":{kcal:0,p:0,g:0,l:0,cat:"Sels & condiments",tags:["vege","gluten","lactose"]},
+  "Sel marin iodé":{kcal:0,p:0,g:0,l:0,cat:"Sels & condiments",tags:["vege","gluten","lactose"]},
+  "Poivre noir moulu":{kcal:251,p:10,g:64,l:3,cat:"Sels & condiments",tags:["vege","gluten","lactose"]},
+  "Herbes de Provence":{kcal:259,p:6,g:60,l:4,cat:"Sels & condiments",tags:["vege","gluten","lactose"]},
+  "Moutarde de Dijon":{kcal:66,p:4.4,g:5.3,l:3.6,cat:"Sels & condiments",tags:["vege","gluten","lactose"]},
+  "Ketchup":{kcal:101,p:1.4,g:24,l:0.2,cat:"Sels & condiments",tags:["vege","gluten","lactose"]},
+  "Sauce worcestershire":{kcal:78,p:1.5,g:18,l:0.1,cat:"Sels & condiments",tags:["vege","lactose"]},
+  "Vinaigre balsamique":{kcal:88,p:0.5,g:17,l:0,cat:"Sels & condiments",tags:["vege","gluten","lactose"]},
+  "Sauce piment sriracha":{kcal:93,p:2,g:19,l:1,cat:"Sels & condiments",tags:["vege","gluten","lactose"]},
+};
+
+// ── STATE ──────────────────────────────────────────────────────────
+let clients = JSON.parse(localStorage.getItem('ea_clients') || '{}');
+let customFoods = JSON.parse(localStorage.getItem('ea_custom_foods') || '{}');
+let currentClientId = null;
+let meals = [];
+let mealId = 0;
+let activeTags = new Set();
+
+// ── STORAGE ────────────────────────────────────────────────────────
+function saveClients() {
+  localStorage.setItem('ea_clients', JSON.stringify(clients));
+}
+
+// ── CLIENT SIDEBAR ─────────────────────────────────────────────────
+function renderClientList() {
+  const list = document.getElementById('client-list');
+  const ids = Object.keys(clients);
+  if (!ids.length) {
+    list.innerHTML = '<div class="sidebar-empty">Aucun client<br>Clique sur "+ Nouveau client"<br>pour commencer</div>';
+    return;
+  }
+  list.innerHTML = ids.map(id => {
+    const c = clients[id];
+    const active = id === currentClientId ? 'active' : '';
+    return `<div class="client-item ${active}" onclick="loadClient('${id}')">
+      <div class="client-item-info">
+        <div class="client-item-name">${c.name}</div>
+        <div class="client-item-kcal">${c.targets.kcal} kcal · ${c.targets.prot}g P</div>
+      </div>
+      <button class="client-del" onclick="deleteClient(event,'${id}')" title="Supprimer">×</button>
+    </div>`;
+  }).join('');
+}
+
+function openNewClientModal() {
+  document.getElementById('nc-modal').style.display = 'flex';
+  setTimeout(() => document.getElementById('nc-name').focus(), 50);
+}
+function closeNewClientModal() {
+  document.getElementById('nc-modal').style.display = 'none';
+  ['nc-name','nc-kcal','nc-prot','nc-gluc','nc-lip'].forEach(id => document.getElementById(id).value = '');
+}
+
+function createClient() {
+  const name = document.getElementById('nc-name').value.trim();
+  if (!name) { alert('Merci de saisir un prénom.'); return; }
+  const id = 'c_' + Date.now();
+  clients[id] = {
+    name,
+    targets: {
+      kcal: parseFloat(document.getElementById('nc-kcal').value) || 2000,
+      prot: parseFloat(document.getElementById('nc-prot').value) || 150,
+      gluc: parseFloat(document.getElementById('nc-gluc').value) || 200,
+      lip:  parseFloat(document.getElementById('nc-lip').value)  || 65,
+    },
+    tags: [],
+    meals: []
+  };
+  saveClients();
+  closeNewClientModal();
+  renderClientList();
+  loadClient(id);
+  toast('Client créé !');
+}
+
+function deleteClient(e, id) {
+  e.stopPropagation();
+  const name = clients[id].name;
+  if (!confirm(`Supprimer ${name} ?`)) return;
+  delete clients[id];
+  saveClients();
+  if (currentClientId === id) {
+    currentClientId = null;
+    meals = [];
+    renderEmptyState();
+  }
+  renderClientList();
+  toast('Client supprimé');
+}
+
+function loadClient(id) {
+  currentClientId = id;
+  const c = clients[id];
+  meals = JSON.parse(JSON.stringify(c.meals || []));
+  mealId = meals.length ? Math.max(...meals.map(m => m.id)) + 1 : 0;
+  activeTags = new Set(c.tags || []);
+  renderMainContent(c);
+  renderClientList();
+}
+
+// ── MAIN CONTENT ───────────────────────────────────────────────────
+function renderEmptyState() {
+  document.getElementById('main-content').innerHTML = `
+    <div class="empty-state">
+      <h2>Sélectionne ou crée un client</h2>
+      <p>Utilise la barre latérale pour créer<br>un nouveau client et construire<br>son programme alimentaire.</p>
+    </div>`;
+}
+
+function renderMainContent(c) {
+  const main = document.getElementById('main-content');
+  const tagNames = {masse:'Prise de masse',seche:'Sèche',vege:'Végétarien / vegan',gluten:'Sans gluten',lactose:'Sans lactose'};
+  const tagsHtml = Object.entries(tagNames).map(([k,v]) =>
+    `<span class="tag tag-${k} ${activeTags.has(k)?'active':''}" onclick="toggleTag(this,'${k}')">${v}</span>`
+  ).join('');
+
+  main.innerHTML = `
+    <div id="pdf-zone">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="current-client-name" id="client-display-name">${c.name}</div>
+        <button class="save-btn" onclick="saveCurrentClient()">Sauvegarder</button>
+      </div>
+      <div class="topbar-right">
+        <button class="btn-outline" onclick="openFoodModal()">+ Aliment perso</button>
+        <button class="btn-outline" onclick="downloadPDF()">Télécharger PDF</button>
+      </div>
+    </div>
+
+    <div class="tags-bar">
+      <span style="font-size:12px;color:var(--text2);margin-right:2px;">Profil :</span>
+      ${tagsHtml}
+    </div>
+
+    <div class="card">
+      <div class="card-title">Objectifs journaliers</div>
+      <div class="targets-grid">
+        <div class="target-box kcal"><label>Calories</label><input id="t-kcal" type="number" value="${c.targets.kcal}" oninput="updateTotals()"></div>
+        <div class="target-box prot"><label>Protéines (g)</label><input id="t-prot" type="number" value="${c.targets.prot}" oninput="updateTotals()"></div>
+        <div class="target-box gluc"><label>Glucides (g)</label><input id="t-gluc" type="number" value="${c.targets.gluc}" oninput="updateTotals()"></div>
+        <div class="target-box lip"><label>Lipides (g)</label><input id="t-lip" type="number" value="${c.targets.lip}" oninput="updateTotals()"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Programme alimentaire</div>
+      <div class="meals-wrap" id="meals-wrap"></div>
+      <button class="add-meal-btn" onclick="addMeal()">+ ajouter un repas</button>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Bilan journalier</div>
+      <div class="bilan-grid" id="bilan-grid"></div>
+    </div>
+
+    <div class="card" id="recap-card">
+      <div class="card-title">Récap liste de courses & alternatives</div>
+      <div id="recap-table"></div>
+    </div>
+    </div>
+
+    <div class="footer-actions">
+      <button class="btn-outline" style="color:var(--text2)" onclick="clearProgram()">Effacer le programme</button>
+    </div>`;
+
+  renderMeals();
+  updateTotals();
+}
+
+// ── SAVE ───────────────────────────────────────────────────────────
+function saveCurrentClient() {
+  if (!currentClientId) return;
+  clients[currentClientId].meals = JSON.parse(JSON.stringify(meals));
+  clients[currentClientId].tags = [...activeTags];
+  clients[currentClientId].targets = {
+    kcal: parseFloat(document.getElementById('t-kcal').value) || 0,
+    prot: parseFloat(document.getElementById('t-prot').value) || 0,
+    gluc: parseFloat(document.getElementById('t-gluc').value) || 0,
+    lip:  parseFloat(document.getElementById('t-lip').value)  || 0,
+  };
+  saveClients();
+  renderClientList();
+  toast('Programme sauvegardé !');
+}
+
+function clearProgram() {
+  if (!confirm('Effacer tout le programme de ce client ?')) return;
+  meals = []; mealId = 0;
+  renderMeals(); updateTotals();
+}
+
+// ── FOODS ──────────────────────────────────────────────────────────
+function allFoods() { return { ...DB, ...customFoods }; }
+
+function filteredKeys() {
+  return Object.entries(allFoods()).filter(([k,v]) => {
+    if (v.cat === null) return false;
+    if (activeTags.size === 0) return true;
+    return v.tags && [...activeTags].every(t => v.tags.includes(t));
+  }).map(([k]) => k);
+}
+
+function buildOptions(sel) {
+  const all = allFoods();
+  const cats = {};
+  filteredKeys().forEach(k => {
+    const c = all[k].cat || 'Autres';
+    if (!cats[c]) cats[c] = [];
+    cats[c].push(k);
+  });
+  return Object.entries(cats).map(([c,ks]) =>
+    `<optgroup label="${c}">${ks.map(k => `<option value="${k}"${k===sel?' selected':''}>${k}${customFoods[k]?' ★':''}</option>`).join('')}</optgroup>`
+  ).join('');
+}
+
+function toggleTag(el, tag) {
+  el.classList.toggle('active');
+  activeTags.has(tag) ? activeTags.delete(tag) : activeTags.add(tag);
+  renderMeals();
+}
+
+function calc(food, grams) {
+  const d = allFoods()[food];
+  if (!d || d.cat === null) return { kcal:0,p:0,g:0,l:0 };
+  const r = grams / 100;
+  return { kcal:d.kcal*r, p:d.p*r, g:d.g*r, l:d.l*r };
+}
+
+function mealTot(meal) {
+  return meal.foods.reduce((t,f) => {
+    const c = calc(f.food, f.grams);
+    return { kcal:t.kcal+c.kcal, p:t.p+c.p, g:t.g+c.g, l:t.l+c.l };
+  }, { kcal:0,p:0,g:0,l:0 });
+}
+
+// ── MEALS ──────────────────────────────────────────────────────────
+function addMeal(name) {
+  meals.push({ id:mealId++, name:name||"Repas "+(meals.length+1), foods:[] });
+  renderMeals(); updateTotals();
+}
+function addFood(id) {
+  const k = filteredKeys()[0] || "Blanc de poulet (cru)";
+  meals.find(m=>m.id===id).foods.push({ food:k, grams:150 });
+  renderMeals(); updateTotals();
+}
+function removeFood(id, fi) { meals.find(m=>m.id===id).foods.splice(fi,1); renderMeals(); updateTotals(); }
+function removeMeal(id) { meals=meals.filter(m=>m.id!==id); renderMeals(); updateTotals(); }
+function updateFood(id, fi, key, val) {
+  const f = meals.find(m=>m.id===id).foods[fi];
+  f[key] = key==='grams' ? (parseFloat(val)||0) : val;
+  renderMeals(); updateTotals();
+}
+function updateMealName(id, val) { meals.find(m=>m.id===id).name=val; }
+
+function renderMeals() {
+  const wrap = document.getElementById('meals-wrap');
+  if (!wrap) return;
+  wrap.innerHTML = '';
+  meals.forEach(meal => {
+    const t = mealTot(meal);
+    const div = document.createElement('div');
+    div.className = 'meal-card';
+    let rows = '';
+    meal.foods.forEach((f,fi) => {
+      const cv = calc(f.food, f.grams);
+      rows += `<div class="food-row">
+        <select class="food-select" onchange="updateFood(${meal.id},${fi},'food',this.value)">${buildOptions(f.food)}</select>
+        <input class="gram-inp" type="number" value="${f.grams}" min="1" oninput="updateFood(${meal.id},${fi},'grams',this.value)">
+        <div class="food-val">${Math.round(cv.kcal)}</div>
+        <div class="food-val">${cv.p.toFixed(1)}</div>
+        <div class="food-val">${cv.g.toFixed(1)}</div>
+        <div class="food-val">${cv.l.toFixed(1)}</div>
+        <button class="del-btn" onclick="removeFood(${meal.id},${fi})">×</button>
+      </div>`;
+    });
+    div.innerHTML = `
+      <div class="meal-header">
+        <input class="meal-name-inp" value="${meal.name}" oninput="updateMealName(${meal.id},this.value)">
+        <div class="pills">
+          <span class="pill pill-k">${Math.round(t.kcal)} kcal</span>
+          <span class="pill pill-p">${t.p.toFixed(1)}g P</span>
+          <span class="pill pill-g">${t.g.toFixed(1)}g G</span>
+          <span class="pill pill-l">${t.l.toFixed(1)}g L</span>
+        </div>
+        <button class="del-btn" onclick="removeMeal(${meal.id})">×</button>
+      </div>
+      <div class="meal-body">
+        <div class="col-headers">
+          <div class="col-h">Aliment</div><div class="col-h">Poids cru (g)</div>
+          <div class="col-h">Kcal</div><div class="col-h">Prot.</div>
+          <div class="col-h">Gluc.</div><div class="col-h">Lip.</div><div></div>
+        </div>
+        ${rows}
+        <button class="add-food-btn" onclick="addFood(${meal.id})">+ ajouter un aliment</button>
+      </div>`;
+    wrap.appendChild(div);
+  });
+}
+
+function updateTotals() {
+  const tK = parseFloat(document.getElementById('t-kcal')?.value)||0;
+  const tP = parseFloat(document.getElementById('t-prot')?.value)||0;
+  const tG = parseFloat(document.getElementById('t-gluc')?.value)||0;
+  const tL = parseFloat(document.getElementById('t-lip')?.value)||0;
+  const tot = meals.reduce((a,m)=>{const t=mealTot(m);return{kcal:a.kcal+t.kcal,p:a.p+t.p,g:a.g+t.g,l:a.l+t.l};},{kcal:0,p:0,g:0,l:0});
+  const grid = document.getElementById('bilan-grid');
+  if (!grid) return;
+  const rows = [
+    {label:'Calories',val:Math.round(tot.kcal),target:tK,unit:'kcal',color:'var(--blue)',bg:'var(--blue-bg)',fill:'var(--blue-fill)'},
+    {label:'Protéines',val:tot.p.toFixed(1),target:tP,unit:'g',color:'var(--green)',bg:'var(--green-bg)',fill:'var(--green-fill)'},
+    {label:'Glucides',val:tot.g.toFixed(1),target:tG,unit:'g',color:'var(--amber)',bg:'var(--amber-bg)',fill:'var(--amber-fill)'},
+    {label:'Lipides',val:tot.l.toFixed(1),target:tL,unit:'g',color:'var(--red)',bg:'var(--red-bg)',fill:'var(--red-fill)'},
+  ];
+  grid.innerHTML = rows.map(r => {
+    const pct = r.target>0 ? Math.min((parseFloat(r.val)/r.target)*100,100) : 0;
+    const raw = parseFloat(r.val)-r.target;
+    const diff = r.unit==='kcal' ? Math.round(raw) : raw.toFixed(1);
+    const diffStr = diff>0 ? `+${diff} ${r.unit}` : `${diff} ${r.unit}`;
+    const thresh = r.unit==='kcal' ? 50 : 2;
+    const dc = Math.abs(raw)<thresh ? 'var(--green)' : (raw>0?'var(--red)':'var(--amber)');
+    return `<div class="bilan-box" style="background:${r.bg}">
+      <div class="bilan-label" style="color:${r.color}">${r.label}</div>
+      <div class="bilan-val" style="color:${r.color}">${r.val}<span style="font-size:13px"> ${r.unit}</span></div>
+      ${r.target>0?`<div class="bilan-diff" style="color:${dc}">${diffStr} vs objectif</div>`:''}
+      <div class="progress-bar"><div class="progress-fill" style="width:${pct}%;background:${r.fill}"></div></div>
+    </div>`;
+  }).join('');
+  renderRecap();
+}
+
+// ── RÉCAP LISTE DE COURSES ─────────────────────────────────────────
+// Stocke les alternatives choisies par ligne : { 'NomAliment_repasId_fi': ['alt1','alt2'] }
+let recapAlts = {};
+
+function renderRecap() {
+  const wrap = document.getElementById('recap-table');
+  if (!wrap) return;
+
+  // Agréger tous les aliments du programme
+  const items = [];
+  meals.forEach(meal => {
+    meal.foods.forEach((f, fi) => {
+      if (!f.food || f.grams <= 0) return;
+      const cv = calc(f.food, f.grams);
+      items.push({ food: f.food, grams: f.grams, kcal: cv.kcal, repas: meal.name, mealId: meal.id, fi });
+    });
+  });
+
+  if (!items.length) {
+    wrap.innerHTML = '<div class="recap-empty">Ajoute des aliments au programme pour voir le récap.</div>';
+    return;
+  }
+
+  // Construire la liste des aliments disponibles pour les alternatives (sans séparateurs)
+  const altOptions = Object.entries(allFoods())
+    .filter(([k,v]) => v.cat !== null)
+    .map(([k,v]) => `<option value="${k}">${k}</option>`)
+    .join('');
+
+  let html = `<table class="recap-table">
+    <thead><tr>
+      <th>Aliment</th>
+      <th class="center">Quantité</th>
+      <th class="center">Kcal</th>
+      <th>Alternatives possibles</th>
+    </tr></thead>
+    <tbody>`;
+
+  items.forEach((item, idx) => {
+    const key = `${item.food}_${item.mealId}_${item.fi}`;
+    const alts = recapAlts[key] || [];
+
+    let altsHtml = '<div class="alt-wrap">';
+    alts.forEach((alt, ai) => {
+      const altCv = calc(alt, item.grams);
+      const diffKcal = Math.round(altCv.kcal - item.kcal);
+      const diffStr = diffKcal > 0 ? `+${diffKcal}` : `${diffKcal}`;
+      const diffColor = Math.abs(diffKcal) < 10 ? 'var(--green)' : (diffKcal > 0 ? 'var(--red)' : 'var(--amber)');
+      altsHtml += `<div class="alt-row">
+        <span class="alt-arrow">→</span>
+        <select class="alt-select" onchange="updateAlt('${key}',${ai},this.value)">
+          ${Object.entries(allFoods()).filter(([k,v])=>v.cat!==null).map(([k])=>`<option value="${k}"${k===alt?' selected':''}>${k}</option>`).join('')}
+        </select>
+        <span class="alt-kcal">${Math.round(altCv.kcal)} kcal</span>
+        <span class="alt-diff" style="background:${diffColor==='var(--green)'?'var(--green-bg)':diffColor==='var(--red)'?'var(--red-bg)':'var(--amber-bg)'};color:${diffColor}">${diffStr} kcal</span>
+        <button class="alt-del-btn" onclick="removeAlt('${key}',${ai})">×</button>
+      </div>`;
+    });
+    altsHtml += `<button class="alt-add-btn" onclick="addAlt('${key}')">+ alternative</button>`;
+    altsHtml += '</div>';
+
+    html += `<tr>
+      <td>
+        <div class="recap-food-name">${item.food}</div>
+        <div class="recap-repas">${item.repas}</div>
+      </td>
+      <td class="recap-qty">${item.grams}g</td>
+      <td style="text-align:center"><span class="recap-kcal-badge">${Math.round(item.kcal)} kcal</span></td>
+      <td>${altsHtml}</td>
+    </tr>`;
+  });
+
+  html += '</tbody></table>';
+  wrap.innerHTML = html;
+}
+
+function addAlt(key) {
+  if (!recapAlts[key]) recapAlts[key] = [];
+  const firstFood = filteredKeys()[0] || 'Courgette (crue)';
+  recapAlts[key].push(firstFood);
+  renderRecap();
+}
+
+function removeAlt(key, ai) {
+  recapAlts[key].splice(ai, 1);
+  renderRecap();
+}
+
+function updateAlt(key, ai, val) {
+  recapAlts[key][ai] = val;
+  renderRecap();
+}
+
+// ── CUSTOM FOODS ───────────────────────────────────────────────────
+function openFoodModal() { document.getElementById('food-modal').style.display='flex'; renderCustomList(); }
+function closeFoodModal() { document.getElementById('food-modal').style.display='none'; }
+
+function saveCustomFood() {
+  const name = document.getElementById('cf-name').value.trim();
+  const kcal = parseFloat(document.getElementById('cf-kcal').value);
+  const p    = parseFloat(document.getElementById('cf-p').value);
+  const g    = parseFloat(document.getElementById('cf-g').value);
+  const l    = parseFloat(document.getElementById('cf-l').value);
+  const cat  = document.getElementById('cf-cat').value;
+  if (!name||isNaN(kcal)||isNaN(p)||isNaN(g)||isNaN(l)) { alert('Merci de remplir tous les champs.'); return; }
+  customFoods[name] = { kcal,p,g,l,cat,tags:[],custom:true };
+  localStorage.setItem('ea_custom_foods', JSON.stringify(customFoods));
+  ['cf-name','cf-kcal','cf-p','cf-g','cf-l'].forEach(id => document.getElementById(id).value='');
+  renderCustomList(); renderMeals();
+  toast('Aliment ajouté !');
+}
+
+function deleteCustomFood(name) {
+  delete customFoods[name];
+  localStorage.setItem('ea_custom_foods', JSON.stringify(customFoods));
+  renderCustomList(); renderMeals();
+}
+
+function renderCustomList() {
+  const keys = Object.keys(customFoods);
+  const wrap = document.getElementById('custom-list-wrap');
+  if (!keys.length) { wrap.style.display='none'; return; }
+  wrap.style.display='block';
+  document.getElementById('custom-list').innerHTML = keys.map(k => {
+    const f = customFoods[k];
+    return `<div class="custom-item">
+      <div><div class="custom-item-name">${k}</div>
+      <div class="custom-item-macros">${f.kcal} kcal · ${f.p}g P · ${f.g}g G · ${f.l}g L</div></div>
+      <button class="del-btn" onclick="deleteCustomFood('${k.replace(/'/g,"\\'")}')">×</button>
+    </div>`;
+  }).join('');
+}
+
+// ── PDF ────────────────────────────────────────────────────────────
+function downloadPDF() {
+  const c = clients[currentClientId];
+  const filename = 'EA.COACHING_' + (c ? c.name : 'programme') + '.pdf';
+  html2pdf().set({
+    margin:[10,10,10,10],
+    filename,
+    image:{type:'jpeg',quality:0.98},
+    html2canvas:{scale:2,useCORS:true},
+    jsPDF:{unit:'mm',format:'a4',orientation:'portrait'}
+  }).from(document.getElementById('pdf-zone')).save();
+}
+
+// ── TOAST ──────────────────────────────────────────────────────────
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ── INIT ───────────────────────────────────────────────────────────
+renderClientList();
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</body>
+</html>
